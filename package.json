@@ -1,0 +1,13 @@
+{
+  "name": "chessai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Educational chess board analysis lab (Stockfish + live board reading)",
+  "license": "MIT",
+  "scripts": {
+    "vendor:stockfish": "node scripts/vendor-stockfish.mjs"
+  },
+  "dependencies": {
+    "stockfish": "16.0.0"
+  }
+}
