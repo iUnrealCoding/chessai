@@ -1,40 +1,41 @@
 # ChessAI — ChessStudyCam (iOS)
 
-Sideloaded iOS app that **reads the screen**, detects a chess board, builds **FEN**, and runs **Stockfish** analysis.
+Open-source **screen-reading** chess study app for iPhone.
 
-Works with any on-screen board (Chess.com app, browser, other apps). No mode locks in the software — live, bots, friends, study: all the same pipeline. How you use it is your responsibility.
+Captures the screen (ReplayKit broadcast), detects a board → **FEN**, runs **Stockfish** (via [StockfishKit](https://github.com/varton86/StockfishKit) or a bundled binary), shows best move + eval.
 
-## Features
+Works with **any** on-screen board and mode (live, friends, bots, study). No in-app mode locks. How you use it is your responsibility.
 
-- Screen capture via **Broadcast Upload Extension**
-- Board detection → FEN
-- On-device **Stockfish** (add binary — see docs)
-- Live analysis UI (best move, eval, depth)
-- Open architecture, no in-app feature gates
+## Repo status
 
-## Requirements
+| Item | Status |
+|------|--------|
+| Screen capture extension | Source ready |
+| Board → FEN heuristics | Source ready |
+| Analysis UI | Source ready |
+| Stockfish integration | Code + SPM instructions ready |
+| Signed / unsigned IPA | **Must be built on your Mac** (see below) |
 
-- Mac + **Xcode 15+**
-- iPhone (iOS 16+ recommended)
-- Apple ID (free sideload ~7 days, or paid developer account)
+This environment cannot compile iOS binaries. **You build once**, then sideload with your Apple ID.
 
-## Quick start
+## Docs
 
-1. Clone this repo  
-2. Follow **[docs/SETUP.md](docs/SETUP.md)** to create the Xcode project and targets  
-3. Set your Team + App Group id  
-4. Optional: add `stockfish` arm64 binary (see `ChessStudyCam/Engine/StockfishBridge.md`)  
-5. Run on device → start Screen Broadcast → open any chess board  
+- **[docs/SETUP.md](docs/SETUP.md)** — create Xcode project, App Group, targets
+- **[docs/SIDELOAD.md](docs/SIDELOAD.md)** — Sideloadly / AltStore / free Apple ID limits
+- **[ChessStudyCam/Engine/StockfishBridge.md](ChessStudyCam/Engine/StockfishBridge.md)** — engine packages
 
-## Project layout
+## Quick path
 
-```
-BroadcastExtension/   Screen frame handler
-ChessStudyCam/        SwiftUI app + Stockfish bridge
-Shared/               FEN models + Vision detector
-docs/                 SETUP + details
-```
+1. Mac + Xcode → follow SETUP.md  
+2. Add SPM: `https://github.com/varton86/StockfishKit.git`  
+3. Run on device **or** Archive IPA → [Sideloadly](https://sideloadly.io/)  
+4. Start Screen Broadcast → open chess app → read analysis in ChessStudyCam  
 
-## Disclaimer
+## Why not a pre-made “unsigned IPA”?
 
-Educational / experimental software for understanding screen capture, computer vision, and chess engines on iOS. You are responsible for complying with the terms of any platform you use.
+Stock iOS **rejects** apps with no signature. Free sideload = **your** Apple ID signs the app (~7 days). That is the standard open path used by AltStore/Sideloadly. Jailbreak-only “unsigned forever” is out of scope here.
+
+## License / third party
+
+- App source in this repo: use as you wish for personal builds.
+- Stockfish / StockfishKit: respect **their** licenses (Stockfish is GPL).

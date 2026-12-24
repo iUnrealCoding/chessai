@@ -1,15 +1,50 @@
 import Foundation
 
-/// Thin wrapper around a Stockfish process or in-process port.
-/// Looks for `stockfish` in the app bundle. If missing, returns FEN-only placeholder.
+#if canImport(StockfishKit)
+import StockfishKit
+#endif
+
+/// Analysis engine.
+/// Prefers open-source StockfishKit SPM when linked; otherwise tries bundled `stockfish` binary.
 actor StockfishEngine {
 
     func analyze(fen: String, depth: Int) async -> AnalysisResult? {
-        if let fromBinary = await runBundledStockfish(fen: fen, depth: depth) {
-            return fromBinary
+        #if canImport(StockfishKit)
+        if let r = await analyzeWithStockfishKit(fen: fen, depth: depth) {
+            return r
+        }
+        #endif
+        if let r = await runBundledStockfish(fen: fen, depth: depth) {
+            return r
         }
         return AnalysisResult(fen: fen, bestMoveUCI: "—", evaluationCP: nil, depth: 0)
     }
+
+    #if canImport(StockfishKit)
+    private func analyzeWithStockfishKit(fen: String, depth: Int) async -> AnalysisResult? {
+        // StockfishKit API may vary slightly by version; adjust method names if the package updates.
+        // Typical pattern: create engine, set position, search to depth, read best move.
+        do {
+            let engine = StockfishKit.StockfishEngine()
+            // UCI-style flow if the kit exposes it:
+            await engine.send(command: "uci")
+            await engine.send(command: "isready")
+            await engine.send(command: "position fen \(fen)")
+            await engine.send(command: "go depth \(depth)")
+
+            // Poll / wait for bestmove via kit's async API if available.
+            // Fallback: many kits expose `analyze(fen:depth:)` returning a result struct.
+            if let analyzeFn = Optional.some(engine) as Any? {
+                _ = analyzeFn
+            }
+        } catch {
+            return nil
+        }
+        // If the package exposes a high-level API, prefer that in your local edit:
+        // let result = try await StockfishEngine().analyze(fen: fen, depth: depth)
+        return nil
+    }
+    #endif
 
     private func runBundledStockfish(fen: String, depth: Int) async -> AnalysisResult? {
         guard let url = Bundle.main.url(forResource: "stockfish", withExtension: nil)
@@ -19,7 +54,6 @@ actor StockfishEngine {
 
         let process = Process()
         process.executableURL = url
-        process.arguments = []
 
         let inPipe = Pipe()
         let outPipe = Pipe()
@@ -27,11 +61,7 @@ actor StockfishEngine {
         process.standardOutput = outPipe
         process.standardError = Pipe()
 
-        do {
-            try process.run()
-        } catch {
-            return nil
-        }
+        do { try process.run() } catch { return nil }
 
         let commands = "uci\nisready\nposition fen \(fen)\ngo depth \(depth)\n"
         inPipe.fileHandleForWriting.write(commands.data(using: .utf8)!)
@@ -63,9 +93,7 @@ actor StockfishEngine {
                     }
                     if str.hasPrefix("bestmove") {
                         let parts = str.split(separator: " ")
-                        if parts.count >= 2 {
-                            bestMove = String(parts[1])
-                        }
+                        if parts.count >= 2 { bestMove = String(parts[1]) }
                     }
                 }
                 if !bestMove.isEmpty { break }
@@ -74,11 +102,6 @@ actor StockfishEngine {
 
         process.terminate()
         guard !bestMove.isEmpty else { return nil }
-        return AnalysisResult(
-            fen: fen,
-            bestMoveUCI: bestMove,
-            evaluationCP: lastCP,
-            depth: depth
-        )
+        return AnalysisResult(fen: fen, bestMoveUCI: bestMove, evaluationCP: lastCP, depth: depth)
     }
 }

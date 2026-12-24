@@ -1,25 +1,23 @@
-# Adding Stockfish to ChessStudyCam
+# Engine: open-source Stockfish on iOS
 
-`StockfishEngine.swift` looks for a binary named `stockfish` in the app bundle.
+## Recommended: StockfishKit (SPM)
 
-## Options
-
-### A. Prebuilt iOS binary
-1. Obtain or compile Stockfish for `arm64-apple-ios`.
-2. Add the file to the Xcode project.
-3. Target membership: **ChessStudyCam**
-4. Build Phases → Copy Bundle Resources → ensure it is listed.
-5. `chmod +x stockfish` if needed.
-
-### B. Compile from source (Mac)
-```bash
-git clone https://github.com/official-stockfish/Stockfish.git
-cd Stockfish/src
-# Cross-compile for iOS (advanced) or use a static library wrapper.
+```
+https://github.com/varton86/StockfishKit.git
 ```
 
-### C. Swift package / static lib
-Integrate an iOS Stockfish port as a library and call via a C bridge instead of `Process`.
+In Xcode: **File → Add Package Dependencies…** → paste URL → add product to **ChessStudyCam** target.
 
-## Without Stockfish
-The app still shows **FEN** from screen detection. Analysis line shows "—" until a binary is present.
+Then wire the kit’s public API inside `StockfishEngine.swift` (`#if canImport(StockfishKit)` block). Check the package README for the exact async method names for your version (e.g. `analyze(fen:depth:)`).
+
+## Alternatives (open source)
+
+| Package | Notes |
+|---------|--------|
+| [StockfishEmbedded](https://github.com/Trickfest/StockfishEmbedded) | In-process SFEngine, **GPL-3.0** |
+| [lucid-engine](https://github.com/CarlosDanielDev/lucid-engine) | Swift + Stockfish analysis helpers |
+| Bundled `stockfish` binary | Copy arm64 binary into app resources; `Process`-based UCI |
+
+## GPL note
+
+Official Stockfish is **GPL**. Distributing an app that links it generally requires offering corresponding source and complying with GPL terms.
