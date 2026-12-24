@@ -5,7 +5,9 @@
   "description": "Educational chess board analysis lab (Stockfish + live board reading)",
   "license": "MIT",
   "scripts": {
-    "vendor:stockfish": "node scripts/vendor-stockfish.mjs"
+    "vendor:stockfish": "node scripts/vendor-stockfish.mjs",
+    "prepare:safari": "node scripts/prepare-safari.mjs",
+    "safari": "node scripts/prepare-safari.mjs"
   },
   "dependencies": {
     "stockfish": "16.0.0"

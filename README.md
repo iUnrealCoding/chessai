@@ -1,24 +1,22 @@
 # ChessAI Lab
 
-Educational browser extension that demonstrates **live chess-board reading**, **in-page Stockfish analysis**, **move highlights**, and an **evaluation bar** on Chess.com board pages.
+Educational browser extension: **live Chess.com board reading**, **Stockfish analysis**, **move highlights**, and an **evaluation bar**.
 
-Functional goal: the same workflow as learning projects such as [chesscheat-pro](https://github.com/ferdianhafid/chesscheat-pro) — open a board → **Start Analysis** → see a suggested move and highlights.
+Same workflow as learning projects such as [chesscheat-pro](https://github.com/ferdianhafid/chesscheat-pro): open a board → **Start Analysis** → see a suggestion and highlights.
 
-## Disclaimer (required)
+## Disclaimer
 
-This project is for **learning, experimenting, and understanding** how browser extensions, board detection, and chess engines work together.
-
-**Do not use it in rated or competitive games.** That violates fair-play rules on Chess.com and similar sites. Use it for study positions, casual learning, and extension/engine education only.
+For **learning and experimenting** only. **Do not use in rated or competitive games.** Respect platform fair-play rules.
 
 ## Features
 
-- Floating analysis panel (draggable)
-- Live board placement reading from Chess.com DOM
-- Stockfish-powered move suggestions (adjustable depth)
-- Square highlights for the suggested move
-- Evaluation bar (White’s point of view)
-- Orientation detection (white / black)
-- Start / stop analysis
+- Floating draggable analysis panel
+- Live board → FEN from Chess.com DOM
+- Stockfish move suggestions (adjustable depth)
+- Square highlights + eval bar
+- Orientation detection
+- Chrome / Edge / Firefox
+- **Safari iPhone path** (Xcode packaging — see [IOS.md](IOS.md))
 
 ## Install (Chrome / Edge)
 
@@ -26,40 +24,45 @@ This project is for **learning, experimenting, and understanding** how browser e
 git clone https://github.com/iUnrealCoding/chessai.git
 cd chessai
 npm install
-npm run vendor:stockfish   # copies a local Stockfish worker when available
+npm run vendor:stockfish
 ```
 
-1. Open `chrome://extensions` (or Edge equivalent)
-2. Enable **Developer mode**
-3. **Load unpacked** → select this project folder
-4. Open a Chess.com board page
-5. Use the **ChessAI Lab** panel → **Start Analysis**
+1. `chrome://extensions` → Developer mode → **Load unpacked** → this folder  
+2. Open a Chess.com board → use the **ChessAI Lab** panel  
 
-If the bundled worker is missing, the extension falls back to Chess.com’s own Stockfish worker path when present (same idea as chesscheat-pro). Prefer the bundled worker for reliability.
+## iPhone (Safari Web Extension)
 
-### Firefox
+iOS cannot install a truly **unsigned** IPA. Practical options:
 
-`about:debugging` → This Firefox → Load Temporary Add-on → select `manifest.json`.
+1. **Xcode + free Apple ID** (7-day development install)  
+2. **AltStore / Sideloadly** (re-signs an exported IPA)
 
-## How it works (learning notes)
+```bash
+npm run prepare:safari
+# On a Mac with Xcode:
+xcrun safari-web-extension-converter ./dist/safari \
+  --app-name "ChessAI Lab" \
+  --bundle-identifier com.iunrealcoding.chessailab \
+  --force --ios-only
+```
 
-1. A content script injects a panel on Chess.com pages.
-2. Piece nodes under `wc-chess-board` are read into a FEN placement string.
-3. A Web Worker runs Stockfish (`go depth N`).
-4. `bestmove` updates the panel and draws highlight overlays.
-5. A short poll detects placement changes and re-analyzes.
+Full steps, signing, enabling the extension, and troubleshooting: **[IOS.md](IOS.md)**.
 
-## Safari / iPhone (unsigned)
+## How it works
 
-Safari Web Extensions on iOS need a separate packaging pass (Xcode / Safari Web Extension Converter) and **re-signing** for device install. Unsigned IPAs are not installable as-is. A Safari-specific package can be added in a later iteration; desktop Chrome is the supported path for v1.0.
+1. Content script injects the panel on Chess.com  
+2. Pieces under `wc-chess-board` → FEN placement  
+3. Stockfish worker (`go depth N`)  
+4. `bestmove` → panel + highlights  
+5. Poll detects moves and re-analyzes  
 
 ## Humanization (later)
 
-Stockfish shows strong computer moves. A later path can add **human-style** models (e.g. Maia-range play) for training that looks more like a human opponent — better for learning than only “best engine move.”
+Stockfish = strong computer lines. A future path can add human-style models (e.g. Maia-range) for more realistic training.
 
 ## Credits
 
-Architecture and UX patterns inspired by open educational projects including [ferdianhafid/chesscheat-pro](https://github.com/ferdianhafid/chesscheat-pro) (learning project with an explicit fair-play disclaimer).
+Architecture inspired by educational open projects including [ferdianhafid/chesscheat-pro](https://github.com/ferdianhafid/chesscheat-pro).
 
 ## License
 

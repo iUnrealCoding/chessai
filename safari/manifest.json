@@ -1,0 +1,41 @@
+{
+  "manifest_version": 3,
+  "name": "ChessAI Lab",
+  "version": "1.0.0",
+  "description": "Educational Chess.com board analysis lab for Safari. Learning only — not for rated play.",
+  "icons": {
+    "16": "icon.png",
+    "48": "icon.png",
+    "128": "icon.png"
+  },
+  "permissions": [],
+  "host_permissions": [
+    "https://www.chess.com/*",
+    "https://chess.com/*"
+  ],
+  "content_scripts": [
+    {
+      "js": ["scripts/main.js"],
+      "matches": [
+        "https://www.chess.com/*",
+        "https://chess.com/*"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["scripts/stockfish.js", "scripts/stockfish.wasm"],
+      "matches": ["https://www.chess.com/*", "https://chess.com/*"]
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "chessai-lab@local"
+    },
+    "safari": {
+      "strict_min_version": "15.0"
+    }
+  }
+}
