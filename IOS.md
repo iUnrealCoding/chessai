@@ -97,3 +97,18 @@ Learning / study only. **Do not use in rated or competitive games.**
 | No panel on chess.com | Grant site permission; refresh the page |
 | Stockfish fails | Bundle `scripts/stockfish.js` before `prepare:safari`; lower depth |
 | Signing error | Unique bundle id; Personal Team selected on **app** target |
+
+## GitHub Actions (automated Mac build)
+
+On every push to `main` (and via **Actions → iOS Safari Extension → Run workflow**), a **macOS** runner:
+
+1. Builds `dist/safari`
+2. Runs `safari-web-extension-converter`
+3. Builds for **iOS Simulator** (no device signing)
+4. Uploads artifacts:
+   - `chessai-safari-webextension.zip`
+   - `chessai-safari-xcode.zip`
+
+Download the artifact from the workflow run, open the Xcode project on your Mac, sign with your Apple ID, and install on your iPhone.
+
+CI **cannot** sign for your personal device without your certificates stored as GitHub secrets.
