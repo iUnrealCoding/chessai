@@ -74,8 +74,8 @@ public struct AnalysisResult: Equatable, Sendable {
 }
 
 public enum StudyCamShared {
-    /// Change to match your App Group id in Xcode.
-    public static let appGroupId = "group.com.yourname.ChessStudyCam"
+    /// Must match App Group in entitlements / Xcode.
+    public static let appGroupId = "group.com.chessai.ChessStudyCam"
     public static let latestFenKey = "latestFen"
     public static let latestImageBookmark = "latestFrame"
     public static let analysisJSONKey = "analysisJSON"

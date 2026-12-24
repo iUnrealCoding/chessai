@@ -1,41 +1,40 @@
 # ChessAI — ChessStudyCam (iOS)
 
-Open-source **screen-reading** chess study app for iPhone.
+Open-source screen-reading chess study app for iPhone.
 
-Captures the screen (ReplayKit broadcast), detects a board → **FEN**, runs **Stockfish** (via [StockfishKit](https://github.com/varton86/StockfishKit) or a bundled binary), shows best move + eval.
+- Screen capture (Broadcast Extension)
+- Board → FEN
+- Stockfish-ready analysis UI
+- **GitHub Actions** builds an **unsigned IPA** for Sideloadly / AltStore
 
-Works with **any** on-screen board and mode (live, friends, bots, study). No in-app mode locks. How you use it is your responsibility.
+## Get the IPA (no local Mac required for compile)
 
-## Repo status
+1. Go to **[Actions](https://github.com/iUnrealCoding/chessai/actions)**
+2. **Build Unsigned IPA** → **Run workflow**
+3. When finished, download artifact **ChessStudyCam-unsigned-ipa**
+4. Install with **[Sideloadly](https://sideloadly.io/)** + your free Apple ID
 
-| Item | Status |
-|------|--------|
-| Screen capture extension | Source ready |
-| Board → FEN heuristics | Source ready |
-| Analysis UI | Source ready |
-| Stockfish integration | Code + SPM instructions ready |
-| Signed / unsigned IPA | **Must be built on your Mac** (see below) |
+Details: **[docs/CI.md](docs/CI.md)** · **[docs/SIDELOAD.md](docs/SIDELOAD.md)**
 
-This environment cannot compile iOS binaries. **You build once**, then sideload with your Apple ID.
+## Project layout
 
-## Docs
+| Path | Role |
+|------|------|
+| `project.yml` | XcodeGen project (app + broadcast extension) |
+| `ChessStudyCam/` | SwiftUI app |
+| `BroadcastExtension/` | Screen sample handler |
+| `Shared/` | FEN + vision |
+| `.github/workflows/build-ipa.yml` | CI IPA build |
 
-- **[docs/SETUP.md](docs/SETUP.md)** — create Xcode project, App Group, targets
-- **[docs/SIDELOAD.md](docs/SIDELOAD.md)** — Sideloadly / AltStore / free Apple ID limits
-- **[ChessStudyCam/Engine/StockfishBridge.md](ChessStudyCam/Engine/StockfishBridge.md)** — engine packages
+## Local Xcode
 
-## Quick path
+```bash
+brew install xcodegen && xcodegen generate
+open ChessStudyCam.xcodeproj
+```
 
-1. Mac + Xcode → follow SETUP.md  
-2. Add SPM: `https://github.com/varton86/StockfishKit.git`  
-3. Run on device **or** Archive IPA → [Sideloadly](https://sideloadly.io/)  
-4. Start Screen Broadcast → open chess app → read analysis in ChessStudyCam  
+See **[docs/SETUP.md](docs/SETUP.md)**.
 
-## Why not a pre-made “unsigned IPA”?
+## Responsibility
 
-Stock iOS **rejects** apps with no signature. Free sideload = **your** Apple ID signs the app (~7 days). That is the standard open path used by AltStore/Sideloadly. Jailbreak-only “unsigned forever” is out of scope here.
-
-## License / third party
-
-- App source in this repo: use as you wish for personal builds.
-- Stockfish / StockfishKit: respect **their** licenses (Stockfish is GPL).
+Open tool — no mode locks. Platform rules are yours to follow.
